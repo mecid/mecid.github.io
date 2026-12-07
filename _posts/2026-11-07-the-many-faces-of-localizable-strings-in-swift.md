@@ -89,7 +89,7 @@ struct WorkoutSettingsView: View {
 }
 ```
 
-As you can see in the example above, every toggle, picker, and button turns into a *ContentBuilder* closure with a *Text* view inside. Forget the *bundle* parameter once, and you get a key on the screen again. Another issue is that *LocalizedStringKey* is a SwiftUI type. We can’t resolve it into a *String*, and we don’t want to import SwiftUI into view models, notifications, or App Intents just to describe a piece of text.
+As you can see in the example above, every toggle, picker, and button turns into a *ContentBuilder* closure with a *Text* view inside. Forget the *bundle* parameter once, and you get a key on the screen again. Another issue is that *LocalizedStringKey* is a SwiftUI type. There is no public API to get the key back or resolve it into a *String*, and we don’t want to import SwiftUI into view models, notifications, or App Intents just to describe a piece of text.
 
 This is exactly the place where *LocalizedStringResource* shines. It is a Foundation type that contains everything needed to resolve the string later: the key, the default value, the table, the locale, and the bundle.
 
@@ -120,9 +120,9 @@ EmptyStateView(
 
 The bundle travels inside the value, so the design system view doesn’t need any extra parameters. The feature module describes the string once, and the view knows how to display it correctly. Keep in mind that we pass the bundle when we create the resource, which happens in the module that owns the translations.
 
-Fortunately, SwiftUI accepts *LocalizedStringResource* out of the box in almost every view that has a label. *Text*, *Button*, *Toggle*, *Picker*, *Menu*, *NavigationLink*, and many others provide initializers for it. But creating every resource with a key and a bundle by hand is still a lot of typing. This is where String Catalog symbols come in.
+Fortunately, SwiftUI accepts *LocalizedStringResource* out of the box in almost every view that has a label. *Text*, *Button*, *Toggle*, *Picker*, *Menu*, *NavigationLink*, and many others provide initializers for it. But keys are still plain strings that the compiler can’t check. This is where String Catalog symbols come in.
 
-Here is the flow that I use in my apps. First, we write strings right in the code, as we did above. Whenever we build the module, Xcode extracts all the localizable strings from the code and adds them to the String Catalog of the module. Then, we select the extracted strings in the String Catalog and refactor them into symbols. <!-- TODO: verify the exact name of the String Catalog refactoring action (e.g. "Refactor > Convert to Symbol") --> Xcode turns them into manually managed strings, generates a static property on the *LocalizedStringResource* type for every key, and replaces the string literals in our code with these symbols. <!-- TODO: verify that generated symbols in a Swift package resolve against the package bundle -->
+Here is the flow that I use in my apps. First, we write strings right in the code, as we did above. Whenever we build the module, Xcode extracts all the localizable strings from the code and adds them to the String Catalog of the module. Then, we select the extracted strings in the String Catalog, Control-click them, and choose *Refactor > Convert Strings to Symbols*. Xcode turns them into manually managed strings, generates a static property on the *LocalizedStringResource* type for every key, and replaces the string literals in our code with these symbols. <!-- TODO: verify that generated symbols in a Swift package resolve against the package bundle --> Keep in mind that Xcode generates symbols only for manually managed strings, so you can always start with literals and refactor them later when the feature settles down.
 
 ```swift
 // Before refactoring
@@ -148,7 +148,7 @@ Text(.workoutsCount(count: workouts.count))
 
 As you can see in the example above, the code of the feature module looks just like a single-module app again. There are no string keys to mistype and no *bundle* parameters to forget. Whenever we rename or remove a key in the String Catalog, the compiler shows us every place that needs an update.
 
-Strings with parameters become functions. Xcode extracts the *workoutsCount* string with a *%lld* format specifier, and we can name it *%(count)lld* in the String Catalog. Xcode uses that name as the argument label of the generated function, so the arguments are type-safe too. Keep in mind that Xcode generates symbols only for manually managed strings, so you can always start with literals and refactor them later when the feature settles down.
+Strings with parameters become functions. Xcode extracts the *workoutsCount* string with a *%lld* format specifier, and we can name it *%(count)lld* in the String Catalog. Xcode uses that name as the argument label of the generated function, so the arguments are type-safe too.
 
 There are a few more benefits that we get for free. *LocalizedStringResource* defers the lookup until we display the text or resolve it explicitly, which means we can store it in a view model without importing SwiftUI and resolve it whenever we need a *String*.
 
