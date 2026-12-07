@@ -2,7 +2,7 @@
 title: The many faces of localizable strings in Swift
 layout: post
 category: Architecture
-image: /public/localizable-strings.png
+image: /public/spm.jpg
 ---
 
 Localization looks simple until your app grows into a bunch of Swift packages. Swift provides a few types for localizable strings, like *String*, *LocalizedStringKey*, and *LocalizedStringResource*, and every one of them behaves differently in a modular codebase. This week, we will talk about the many faces of localizable strings in Swift and why I switched to *LocalizedStringResource* in my apps.
