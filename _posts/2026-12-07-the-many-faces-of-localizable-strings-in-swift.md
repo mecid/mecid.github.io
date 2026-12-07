@@ -59,7 +59,7 @@ public struct EmptyStateView: View {
 }
 ```
 
-Here we introduce an optional *bundle* parameter, and every reusable view in the design system needs the same pair of properties. It gets worse in feature modules. All the handy SwiftUI initializers that accept *LocalizedStringKey* look up the key in the main bundle, which doesn’t contain our strings. So we can’t use them and should build a *Text* view manually every time.
+Here we introduce an optional *bundle* parameter, and every reusable view in the design system needs the same pair of properties. It gets worse in feature modules. All the handy SwiftUI initializers that accept *LocalizedStringKey* look up the key in the main bundle, which doesn’t contain our strings. So we can’t use them and should build a *Text* view manually for every view that has a label.
 
 ```swift
 struct WorkoutSettingsView: View {
@@ -89,7 +89,7 @@ struct WorkoutSettingsView: View {
 }
 ```
 
-As you can see in the example above, every toggle, picker, and button turns into a closure with a *Text* view inside. Forget the *bundle* parameter once, and you get a key on the screen again. Another issue is that *LocalizedStringKey* is a SwiftUI type. We can’t resolve it into a *String*, and we don’t want to import SwiftUI into view models, notifications, or App Intents just to describe a piece of text.
+As you can see in the example above, every toggle, picker, and button turns into a *ContentBuilder* closure with a *Text* view inside. Forget the *bundle* parameter once, and you get a key on the screen again. Another issue is that *LocalizedStringKey* is a SwiftUI type. We can’t resolve it into a *String*, and we don’t want to import SwiftUI into view models, notifications, or App Intents just to describe a piece of text.
 
 This is exactly the place where *LocalizedStringResource* shines. It is a Foundation type that contains everything needed to resolve the string later: the key, the default value, the table, the locale, and the bundle.
 
@@ -120,37 +120,35 @@ EmptyStateView(
 
 The bundle travels inside the value, so the design system view doesn’t need any extra parameters. The feature module describes the string once, and the view knows how to display it correctly. Keep in mind that we pass the bundle when we create the resource, which happens in the module that owns the translations.
 
-Fortunately, SwiftUI accepts *LocalizedStringResource* out of the box in almost every view that has a title. *Text*, *Button*, *Toggle*, *Picker*, *Menu*, *NavigationLink*, and many others provide initializers for it. Let’s define our strings as static properties and use the shortcut initializers again.
+Fortunately, SwiftUI accepts *LocalizedStringResource* out of the box in almost every view that has a title. *Text*, *Button*, *Toggle*, *Picker*, *Menu*, *NavigationLink*, and many others provide initializers for it. But creating every resource with a key and a bundle by hand is still a lot of typing. This is where String Catalog symbols come in.
+
+Here is the flow that I use in my apps. First, we write strings right in the code, as we did above. Whenever we build the module, Xcode extracts all the localizable strings from the code and adds them to the String Catalog of the module. Then, we select the extracted strings in the String Catalog and refactor them into symbols. <!-- TODO: verify the exact name of the String Catalog refactoring action (e.g. "Refactor > Convert to Symbol") --> Xcode turns them into manually managed strings, generates a static property on the *LocalizedStringResource* type for every key, and replaces the string literals in our code with these symbols. <!-- TODO: verify that generated symbols in a Swift package resolve against the package bundle -->
 
 ```swift
-extension LocalizedStringResource {
-    static let autoPause = LocalizedStringResource("autoPause", bundle: .module)
-    static let workoutType = LocalizedStringResource("workoutType", bundle: .module)
-    static let startWorkout = LocalizedStringResource("startWorkout", bundle: .module)
-    static let workoutSaved = LocalizedStringResource("workoutSaved", bundle: .module)
+// Before refactoring
+EmptyStateView(
+    title: LocalizedStringResource("noWorkouts", bundle: .module)
+)
+
+Button(LocalizedStringResource("startWorkout", bundle: .module)) {
+    // start workout
 }
 
-struct WorkoutSettingsView: View {
-    @State private var autoPause = false
-    @State private var type = WorkoutType.running
+Text(LocalizedStringResource("workoutsCount \(workouts.count)", bundle: .module))
 
-    var body: some View {
-        Form {
-            Toggle(.autoPause, isOn: $autoPause)
+// After refactoring
+EmptyStateView(title: .noWorkouts)
 
-            Picker(.workoutType, selection: $type) {
-                // ...
-            }
-
-            Button(.startWorkout) {
-                // start workout
-            }
-        }
-    }
+Button(.startWorkout) {
+    // start workout
 }
+
+Text(.workoutsCount(count: workouts.count))
 ```
 
-As you can see in the example above, the view looks just like a single-module app. You don’t even need to write these extensions by hand. Xcode can generate *LocalizedStringResource* symbols from your String Catalog when you enable the *Generate String Catalog Symbols* build setting. <!-- TODO: verify that generated symbols in a Swift package resolve against the package bundle -->
+As you can see in the example above, the code of the feature module looks just like a single-module app again. There are no string keys to mistype and no *bundle* parameters to forget. Whenever we rename or remove a key in the String Catalog, the compiler shows us every place that needs an update.
+
+Strings with parameters become functions. Xcode extracts the *workoutsCount* string with a *%lld* format specifier, and we can name it *%(count)lld* in the String Catalog. Xcode uses that name as the argument label of the generated function, so the arguments are type-safe too. Keep in mind that Xcode generates symbols only for manually managed strings, so you can always start with literals and refactor them later when the feature settles down.
 
 There are a few more benefits that we get for free. *LocalizedStringResource* defers the lookup until we display the text or resolve it explicitly, which means we can store it in a view model without importing SwiftUI and resolve it whenever we need a *String*.
 
