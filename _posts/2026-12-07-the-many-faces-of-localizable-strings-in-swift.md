@@ -5,7 +5,7 @@ category: Architecture
 image: /public/localizable-strings.png
 ---
 
-Swift gives us a few ways to describe a localizable string: a plain *String*, the *String(localized:)* initializer, SwiftUI’s *LocalizedStringKey*, and Foundation’s *LocalizedStringResource*. They all look similar at the call site, but they behave very differently once your app grows into a bunch of Swift packages. This week, we will talk about the many faces of localizable strings in Swift and why we switched to *LocalizedStringResource* in my apps.
+Localization looks simple until your app grows into a bunch of Swift packages. Swift provides a few types for localizable strings, like *String*, *LocalizedStringKey*, and *LocalizedStringResource*, and every one of them behaves differently in a modular codebase. This week, we will talk about the many faces of localizable strings in Swift and why I switched to *LocalizedStringResource* in my apps.
 
 {% include friends.html %}
 
@@ -33,7 +33,7 @@ As you can see in the example above, the view accepts a plain *String*. What I d
 
 The second call works, but only because the feature module remembered to resolve the string using its own bundle. Believe me, that’s happened more often than you might think, and it usually shows up as a raw key in a screenshot from a user.
 
-> To learn more about bundles in modular apps, take a look at my ["Microapps architecture in Swift. Resources and localization."](/2022/01/26/microapps-architecture-in-swift-resources-and-localization/) post.
+> To learn more about localization in modular apps, take a look at my ["Microapps architecture in Swift. Resources and localization."](/2022/01/26/microapps-architecture-in-swift-resources-and-localization/) post.
 
 The next option is the *LocalizedStringKey* type. It makes the intention clear because the value is always a key. But the key itself doesn’t know where it lives, so we have to carry the bundle around next to it.
 
