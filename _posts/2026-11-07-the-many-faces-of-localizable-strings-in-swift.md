@@ -124,7 +124,7 @@ Fortunately, SwiftUI accepts *LocalizedStringResource* out of the box in almost 
 
 Here is the flow that I use in my apps. First, we write strings right in the code, as we did above. Whenever we build the module, Xcode extracts all the localizable strings from the code and adds them to the String Catalog of the module.
 
-Then, we select the extracted strings in the String Catalog, Control-click them, and choose *Refactor > Convert Strings to Symbols*. Xcode turns them into manually managed strings, generates a static property on the *LocalizedStringResource* type for every key, and replaces the string literals in our code with these symbols. <!-- TODO: verify that generated symbols in a Swift package resolve against the package bundle --> Keep in mind that Xcode generates symbols only for manually managed strings, so you can always start with literals and refactor them later when the feature settles down.
+Then, we select the extracted strings in the String Catalog, Control-click them, and choose *Refactor > Convert Strings to Symbols*. Xcode turns them into manually managed strings, generates a static property on the *LocalizedStringResource* type for every key, and replaces the string literals in our code with these symbols. Keep in mind that Xcode generates symbols only for manually managed strings, so you can always start with literals and refactor them later when the feature settles down.
 
 ```swift
 // Before refactoring
