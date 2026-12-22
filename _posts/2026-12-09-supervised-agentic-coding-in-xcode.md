@@ -127,6 +127,8 @@ struct SleepSummaryTests {
 
 Here we use a parameterized test to verify that progress is capped at one, whatever the sleep duration is. The agent runs the tests in Xcode and reports the results. There is one rule I always state explicitly: the agent should never change a test to make it pass without asking me first. A green test suite means nothing if the agent rewrote the expectations.
 
+> To learn more about parameterized tests, take a look at my ["Introducing Swift Testing. Parameterized Tests."](/2024/11/12/introducing-swift-testing-parameterized-tests/) post.
+
 The last step is localization. The agent adds user-facing strings to the String Catalog with comments for translators, fills in the translations, and uses the generated symbols in code.
 
 ```swift
