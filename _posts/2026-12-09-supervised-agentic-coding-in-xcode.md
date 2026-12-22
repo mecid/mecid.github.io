@@ -2,7 +2,7 @@
 title: Supervised agentic coding in Xcode
 layout: post
 category: Meta
-image: /public/supervised-agentic-coding-in-xcode.png
+image: /public/agentic-coding.jpg
 ---
 
 Agentic coding has become a part of our daily work. Agents are fast, but letting them build a whole feature alone rarely gives me the result I want. This week, we will talk about supervised agentic coding, where the developer reviews every step the agent takes.
@@ -82,7 +82,7 @@ struct SleepSummaryCompactView: View {
 
 Here we have three prototypes, each with its own named preview. The agent can render every preview and look at the result, but I still open the canvas and switch between them myself. Picking a design is not something I want to delegate. I know how the rest of the today screen looks, and I know which option fits it. Once I choose, I ask the agent to remove the other prototypes.
 
-<!-- TODO: screenshot of the three prototypes in the preview canvas -->
+![sleep-summary-prototypes](/public/sleep-summary-prototypes.png)
 
 Now, let's talk about previews as a review tool. A single preview with perfect data hides a lot of issues. That's why I ask the agent to cover edge cases of the chosen view with additional previews.
 
