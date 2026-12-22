@@ -112,20 +112,20 @@ Testing comes next. I ask the agent to write tests for the logic, not for the vi
 import Testing
 
 struct SleepSummaryTests {
-    @Test(arguments: [6, 8, 10])
-    func progressNeverExceedsOne(hours: Int) {
+    @Test(arguments: [8, 10, 12])
+    func progressIsCappedAtOne(hours: Int) {
         let summary = SleepSummary(
             duration: .seconds(hours * 3600),
             goal: .seconds(8 * 3600),
             bedtime: .now
         )
 
-        #expect(summary.progress <= 1)
+        #expect(summary.progress == 1)
     }
 }
 ```
 
-Here we use a parameterized test to verify that progress is capped at one, whatever the sleep duration is. The agent runs the tests in Xcode and reports the results. There is one rule I always state explicitly: the agent should never change a test to make it pass without asking me first. A green test suite means nothing if the agent rewrote the expectations.
+Here we use a parameterized test to verify that progress stays at one once we reach the goal. The agent runs the tests in Xcode and reports the results. There is one rule I always state explicitly: the agent should never change a test to make it pass without asking me first. A green test suite means nothing if the agent rewrote the expectations.
 
 > To learn more about parameterized tests, take a look at my ["Introducing Swift Testing. Parameterized Tests."](/2024/11/12/introducing-swift-testing-parameterized-tests/) post.
 
@@ -143,6 +143,12 @@ struct SleepSummaryRingView: View {
             .gaugeStyle(.accessoryCircularCapacity)
 
             Text(summary.duration, format: .units(allowed: [.hours, .minutes]))
+
+            LabeledContent {
+                Text(summary.bedtime, format: .dateTime.hour().minute())
+            } label: {
+                Text(.sleepSummaryBedtime)
+            }
         }
     }
 }
@@ -153,7 +159,7 @@ struct SleepSummaryRingView: View {
 }
 ```
 
-As you can see in the example above, we use the *sleepSummaryTitle* symbol that Xcode generates from the key in the String Catalog. There are no string keys to mistype, because the compiler checks them for us. The *Duration* format style handles units for every language. I review the String Catalog diff, including the comments, and use a localized preview to make sure that longer translations still fit the card.
+As you can see in the example above, we use the symbols that Xcode generates from the keys in the String Catalog. There are no string keys to mistype, because the compiler checks them for us. The format styles handle duration and time for every language. I review the String Catalog diff, including the comments, and use a localized preview to make sure that longer translations still fit the card.
 
 > To learn more about localization, take a look at my ["The many faces of localizable strings in Swift"](/2026/11/07/the-many-faces-of-localizable-strings-in-swift/) post.
 
